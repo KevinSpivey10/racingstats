@@ -3,19 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rocky Top Sampling Race</title>
+  <title>Rocky Top Speedway</title>
   <style>
     :root {
       --vol-orange: #ff8200;
-      --smokey-gray: #58595b;
-      --field-green: #2e7d32;
-      --track-light: #f5f5f5;
-      --track-dark: #dedede;
-      --text: #1f1f1f;
-      --card: #ffffff;
-      --danger: #b3261e;
-      --success: #176b2d;
-      --gold: #c99700;
+      --vol-white: #ffffff;
+      --bg: #0f1720;
+      --panel: #16202c;
+      --panel-2: #1c2735;
+      --text: #f3f6fb;
+      --muted: #b8c3d1;
+      --good: #34c759;
+      --bad: #ff5d5d;
+      --gold: #ffcc33;
+      --track: #5e636a;
+      --track-edge: #d5d8dd;
+      --grass: #1f7a3b;
+      --shadow: 0 12px 28px rgba(0,0,0,0.28);
     }
 
     * { box-sizing: border-box; }
@@ -24,610 +28,562 @@
       margin: 0;
       font-family: Arial, Helvetica, sans-serif;
       color: var(--text);
-      background: linear-gradient(180deg, #fff7ef 0%, #ffffff 35%, #f2f2f2 100%);
+      background:
+        radial-gradient(circle at top, rgba(255,130,0,0.18), transparent 30%),
+        linear-gradient(180deg, #0a1016 0%, #111924 100%);
+      min-height: 100vh;
     }
 
     .header {
-      background: linear-gradient(135deg, var(--vol-orange), #ff9e33);
-      color: white;
-      padding: 22px 18px;
+      padding: 20px 16px 10px;
       text-align: center;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.16);
     }
 
     .header h1 {
       margin: 0;
-      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-size: clamp(2rem, 4vw, 3.4rem);
       letter-spacing: 0.5px;
+      color: var(--vol-orange);
+      text-shadow: 0 0 16px rgba(255,130,0,0.18);
     }
 
     .header p {
-      margin: 10px auto 0;
-      max-width: 900px;
+      margin: 8px auto 0;
+      color: var(--muted);
+      max-width: 820px;
       font-size: 1rem;
-      line-height: 1.5;
     }
 
     .wrap {
-      max-width: 1200px;
-      margin: 20px auto 40px;
-      padding: 0 16px;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 16px 28px;
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.2fr 0.8fr;
       gap: 18px;
     }
 
     .card {
-      background: var(--card);
-      border-radius: 18px;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.08);
-      padding: 18px;
+      background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
     }
 
-    .controls {
+    .section-pad {
+      padding: 16px;
+    }
+
+    .top-controls {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
+      justify-content: space-between;
       margin-bottom: 14px;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     button {
       border: none;
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 12px 16px;
-      font-size: 1rem;
-      font-weight: 700;
+      font-size: 0.98rem;
+      font-weight: 800;
       cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
     }
 
-    button:hover { transform: translateY(-1px); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:disabled { cursor: not-allowed; opacity: 0.55; transform: none; }
 
-    .start-btn, .next-btn {
+    .start-btn {
       background: var(--vol-orange);
-      color: white;
-      box-shadow: 0 6px 12px rgba(255,130,0,0.28);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(255,130,0,0.28);
     }
 
-    .restart-btn {
-      background: var(--smokey-gray);
-      color: white;
+    .restart-btn, .next-btn {
+      background: #2a3647;
+      color: var(--text);
     }
 
     .stats {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 10px;
-      margin: 8px 0 16px;
     }
 
-    .stat-box {
-      background: #fff8f1;
-      border: 2px solid #ffd3a3;
-      border-radius: 14px;
+    .stat {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
       padding: 12px;
       text-align: center;
     }
 
-    .stat-box h3 {
-      margin: 0 0 6px;
-      font-size: 0.92rem;
-      color: #7a4a00;
+    .stat .label {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
     }
 
-    .stat-box .value {
-      font-size: 1.45rem;
-      font-weight: 800;
+    .stat .value {
+      font-size: 1.4rem;
+      font-weight: 900;
     }
 
-    .race-area {
-      background: linear-gradient(180deg, #d9f1d9 0%, #c0e3c0 100%);
-      border-radius: 16px;
-      padding: 14px;
-      border: 3px solid #9fcc9f;
+    .track-shell {
+      padding: 8px 8px 16px;
     }
 
-    .track {
+    .track-frame {
+      background: linear-gradient(180deg, #2a973f 0%, #17642d 100%);
+      border-radius: 26px;
+      padding: 18px;
+      border: 4px solid #0f4d22;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.08);
+    }
+
+    .oval {
       position: relative;
+      aspect-ratio: 16 / 10;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      border-radius: 999px;
+      background: var(--track);
+      border: 16px solid var(--track-edge);
       overflow: hidden;
-      border-radius: 14px;
-      background: repeating-linear-gradient(
-        to bottom,
-        var(--track-light) 0px,
-        var(--track-light) 52px,
-        var(--track-dark) 52px,
-        var(--track-dark) 104px
-      );
-      border: 3px solid #b7b7b7;
+      box-shadow: inset 0 0 0 3px rgba(0,0,0,0.22);
     }
 
-    .finish-line {
+    .oval::before {
+      content: "";
       position: absolute;
-      top: 0;
-      right: 66px;
-      width: 26px;
-      height: 100%;
+      inset: 58px;
+      border-radius: 999px;
       background:
-        linear-gradient(90deg, #000 0 50%, #fff 50% 100%),
-        linear-gradient(180deg, #000 0 50%, #fff 50% 100%);
-      background-size: 26px 26px;
-      opacity: 0.75;
-      z-index: 1;
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,0.06), transparent 55%),
+        linear-gradient(180deg, #289344 0%, #1d7335 100%);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.08);
     }
 
-    .lane {
-      position: relative;
-      height: 52px;
-      border-bottom: 2px dashed rgba(255,255,255,0.5);
-    }
-
-    .horse {
+    .lane-mark {
       position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
+      inset: 20px;
+      border-radius: 999px;
+      border: 3px dashed rgba(255,255,255,0.22);
+      pointer-events: none;
+    }
+
+    .lane-mark.inner {
+      inset: 38px;
+      opacity: 0.65;
+    }
+
+    .finish {
+      position: absolute;
+      left: 50%;
+      top: 8px;
+      transform: translateX(-50%);
+      width: 64px;
+      height: 42px;
+      border-radius: 8px;
+      background:
+        linear-gradient(90deg, #fff 0 25%, #000 25% 50%, #fff 50% 75%, #000 75% 100%),
+        linear-gradient(180deg, #fff 0 25%, #000 25% 50%, #fff 50% 75%, #000 75% 100%);
+      background-size: 22px 22px;
+      border: 2px solid rgba(255,255,255,0.65);
+      z-index: 3;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.22);
+    }
+
+    .center-title {
+      position: absolute;
+      inset: 0;
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      flex-direction: column;
+      z-index: 1;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .center-title .big {
+      font-size: clamp(1.7rem, 3.6vw, 3rem);
+      font-weight: 900;
+      color: var(--vol-orange);
+      text-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    }
+
+    .center-title .small {
+      margin-top: 6px;
+      color: #ebf5ee;
       font-weight: 700;
-      z-index: 2;
-      transition: left 0.45s ease;
-      white-space: nowrap;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
     }
 
-    .horse-icon {
-      font-size: 1.55rem;
-      filter: drop-shadow(0 1px 1px rgba(0,0,0,0.25));
+    .car {
+      position: absolute;
+      width: 72px;
+      height: 34px;
+      border-radius: 10px 16px 10px 10px;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.28);
+      transition: left 0.55s ease, top 0.55s ease, transform 0.55s ease;
+      border: 2px solid rgba(255,255,255,0.7);
     }
 
-    .horse.you .horse-icon { color: var(--vol-orange); }
-    .horse-label {
-      background: rgba(255,255,255,0.92);
+    .car::before {
+      content: "";
+      position: absolute;
+      left: 16px;
+      top: 5px;
+      width: 26px;
+      height: 10px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.8);
+    }
+
+    .car::after {
+      content: "";
+      position: absolute;
+      inset: auto 8px 5px 8px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.2);
+    }
+
+    .wheel {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #171717;
+      border-radius: 50%;
+      bottom: -4px;
+      box-shadow: 0 -18px 0 #171717;
+    }
+
+    .wheel.left { left: 12px; }
+    .wheel.right { right: 12px; }
+
+    .tag {
+      position: absolute;
+      bottom: 38px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.7);
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 800;
       padding: 4px 8px;
       border-radius: 999px;
-      font-size: 0.88rem;
-      border: 1px solid rgba(0,0,0,0.08);
+      white-space: nowrap;
+      border: 1px solid rgba(255,255,255,0.18);
     }
 
-    .question-card {
-      min-height: 320px;
+    .leaderboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
     }
 
-    .pill {
-      display: inline-block;
-      background: #fff1df;
-      border: 1px solid #ffc280;
-      color: #8a4d00;
-      padding: 6px 10px;
-      border-radius: 999px;
+    .leader-card {
+      background: rgba(255,255,255,0.05);
+      border-radius: 14px;
+      padding: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
       font-size: 0.9rem;
-      font-weight: 700;
-      margin-bottom: 10px;
     }
 
-    .question-text {
-      font-size: 1.15rem;
-      line-height: 1.5;
-      margin: 8px 0 16px;
-      font-weight: 700;
+    .leader-card strong { display: block; margin-bottom: 4px; }
+
+    .question-panel {
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      background: rgba(255,130,0,0.14);
+      border: 1px solid rgba(255,130,0,0.26);
+      color: #ffdcb0;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      letter-spacing: 0.4px;
+    }
+
+    .streak {
+      background: rgba(255,204,51,0.12);
+      border: 1px solid rgba(255,204,51,0.3);
+      color: #ffe58a;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-weight: 800;
+      font-size: 0.86rem;
+    }
+
+    .question-box {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .question-box h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.42;
     }
 
     .choices {
       display: grid;
       gap: 10px;
+      margin-top: 8px;
     }
 
     .choice {
       text-align: left;
-      background: #f8f8f8;
-      border: 2px solid #e0e0e0;
+      padding: 14px;
+      border-radius: 14px;
+      background: #223041;
       color: var(--text);
-      border-radius: 12px;
-      padding: 12px;
-      font-weight: 600;
+      border: 2px solid transparent;
+      font-weight: 700;
+      line-height: 1.35;
     }
 
     .choice:hover:not(:disabled) {
-      border-color: var(--vol-orange);
-      background: #fff4e8;
+      border-color: rgba(255,130,0,0.8);
+      background: #28384b;
     }
 
     .choice.correct {
-      background: #edf8ef;
-      border-color: #6db57a;
-      color: var(--success);
+      background: rgba(52,199,89,0.12);
+      border-color: rgba(52,199,89,0.8);
+      color: #ccffd8;
     }
 
     .choice.incorrect {
-      background: #fff1f0;
-      border-color: #d89a95;
-      color: var(--danger);
+      background: rgba(255,93,93,0.12);
+      border-color: rgba(255,93,93,0.8);
+      color: #ffd5d5;
     }
 
     .feedback {
-      min-height: 74px;
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 12px;
+      min-height: 78px;
+      border-radius: 16px;
+      padding: 14px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      color: var(--muted);
       line-height: 1.45;
-      background: #fafafa;
-      border: 1px solid #e7e7e7;
+      margin-top: auto;
     }
 
     .feedback.good {
-      background: #edf8ef;
-      border-color: #8dc798;
+      background: rgba(52,199,89,0.11);
+      border-color: rgba(52,199,89,0.24);
+      color: #d8ffe3;
     }
 
     .feedback.bad {
-      background: #fff1f0;
-      border-color: #e0a3a0;
+      background: rgba(255,93,93,0.11);
+      border-color: rgba(255,93,93,0.24);
+      color: #ffe1e1;
     }
 
-    .footer-note {
-      margin-top: 12px;
-      font-size: 0.92rem;
-      color: #555;
-    }
-
-    .winner-banner {
-      margin-top: 16px;
-      border-radius: 14px;
+    .winner {
+      margin-top: 14px;
+      border-radius: 16px;
       padding: 14px;
-      font-weight: 700;
-      background: #fff9e8;
-      border: 2px solid #f0d275;
+      background: rgba(255,204,51,0.12);
+      border: 1px solid rgba(255,204,51,0.26);
+      color: #fff1b4;
+      font-weight: 800;
+      display: none;
     }
 
-    .legend {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
+    .tiny-note {
       margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
     }
 
-    .legend-item {
-      background: #fafafa;
-      border: 1px solid #ececec;
-      border-radius: 12px;
-      padding: 10px;
-      font-size: 0.92rem;
-    }
-
-    @media (max-width: 920px) {
+    @media (max-width: 1050px) {
       .wrap { grid-template-columns: 1fr; }
-      .stats { grid-template-columns: repeat(2, 1fr); }
+      .stats { grid-template-columns: repeat(3, 1fr); }
     }
 
-    @media (max-width: 560px) {
-      .stats { grid-template-columns: 1fr; }
-      .legend { grid-template-columns: 1fr; }
-      .horse-label { font-size: 0.78rem; }
-      .track { overflow-x: auto; }
+    @media (max-width: 680px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .leaderboard { grid-template-columns: 1fr; }
+      .car { width: 60px; height: 28px; }
+      .tag { font-size: 0.68rem; }
+      .question-box h2 { font-size: 1.1rem; }
     }
   </style>
 </head>
 <body>
   <header class="header">
-    <h1>Rocky Top Sampling Race</h1>
-    <p>Race as the Tennessee Volunteers against SEC bots. Answer statistics sampling questions correctly to sprint down the track, build your score, and chase the high score.</p>
+    <h1>Rocky Top Speedway</h1>
+    <p>Answer fast. Hit the gas. Beat the SEC.</p>
   </header>
 
   <main class="wrap">
     <section class="card">
-      <div class="controls">
-        <button class="start-btn" id="startBtn">Start Race</button>
-        <button class="restart-btn" id="restartBtn">New Race</button>
-      </div>
+      <div class="section-pad">
+        <div class="top-controls">
+          <div class="button-row">
+            <button class="start-btn" id="startBtn">Start Race</button>
+            <button class="restart-btn" id="restartBtn">New Race</button>
+          </div>
+        </div>
 
-      <div class="stats">
-        <div class="stat-box">
-          <h3>Score</h3>
-          <div class="value" id="scoreValue">0</div>
-        </div>
-        <div class="stat-box">
-          <h3>High Score</h3>
-          <div class="value" id="highScoreValue">0</div>
-        </div>
-        <div class="stat-box">
-          <h3>Question</h3>
-          <div class="value" id="questionValue">0/20</div>
-        </div>
-        <div class="stat-box">
-          <h3>Accuracy</h3>
-          <div class="value" id="accuracyValue">0%</div>
+        <div class="stats">
+          <div class="stat"><div class="label">Score</div><div class="value" id="scoreValue">0</div></div>
+          <div class="stat"><div class="label">High Score</div><div class="value" id="highScoreValue">0</div></div>
+          <div class="stat"><div class="label">Lap</div><div class="value" id="lapValue">0/20</div></div>
+          <div class="stat"><div class="label">Accuracy</div><div class="value" id="accuracyValue">0%</div></div>
+          <div class="stat"><div class="label">Streak</div><div class="value" id="streakValue">0</div></div>
         </div>
       </div>
 
-      <div class="race-area">
-        <div class="track" id="track"></div>
+      <div class="track-shell">
+        <div class="track-frame">
+          <div class="oval" id="ovalTrack">
+            <div class="finish"></div>
+            <div class="lane-mark"></div>
+            <div class="lane-mark inner"></div>
+            <div class="center-title">
+              <div class="big">TENNESSEE</div>
+              <div class="small">Rocky Top Speedway</div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="legend">
-        <div class="legend-item"><strong>You:</strong> Tennessee Volunteers 🟧</div>
-        <div class="legend-item"><strong>Bots:</strong> Georgia, Alabama, Florida, LSU, Texas A&M</div>
-        <div class="legend-item"><strong>Correct answer:</strong> You surge ahead and earn points</div>
-        <div class="legend-item"><strong>Wrong answer:</strong> Bots gain ground while you slow down</div>
+      <div class="section-pad">
+        <div class="leaderboard" id="leaderboard"></div>
+        <div class="winner" id="winnerBanner"></div>
       </div>
-
-      <div id="winnerBanner" class="winner-banner" style="display:none;"></div>
     </section>
 
-    <section class="card question-card">
-      <div class="pill">Sampling Review Game</div>
-      <div class="question-text" id="questionText">Press <strong>Start Race</strong> to begin.</div>
-      <div class="choices" id="choices"></div>
-      <div class="feedback" id="feedback">Your feedback, explanation, and race updates will appear here.</div>
-      <div class="controls" style="margin-top:14px;">
-        <button class="next-btn" id="nextBtn" disabled>Next Question</button>
-      </div>
-      <div class="footer-note">
-        Tip: answer quickly and accurately. Correct answers move Tennessee farther than the bots move each round.
+    <section class="card">
+      <div class="section-pad question-panel">
+        <div class="hud">
+          <div class="badge" id="questionBadge">Ready to roll</div>
+          <div class="streak" id="streakBadge">Turbo x0</div>
+        </div>
+
+        <div class="question-box">
+          <h2 id="questionText">Press Start Race to begin.</h2>
+        </div>
+
+        <div class="choices" id="choices"></div>
+
+        <div class="feedback" id="feedback">Short feedback and race updates will show here.</div>
+
+        <div class="button-row" style="margin-top:14px;">
+          <button class="next-btn" id="nextBtn" disabled>Next Turn</button>
+        </div>
+
+        <div class="tiny-note">Correct answers give Tennessee a bigger boost. Hot streaks unlock turbo points.</div>
       </div>
     </section>
   </main>
 
   <script>
     const questions = [
-      {
-        question: 'What is sampling bias?',
-        choices: {
-          A: 'A mistake in calculations',
-          B: 'When a sample does not represent the population',
-          C: 'When data is too large',
-          D: 'When variables are unrelated'
-        },
-        answer: 'B',
-        explanation: 'Sampling bias means the sample is not a fair picture of the full population.'
-      },
-      {
-        question: 'A survey about school lunches is only given to students currently eating in the cafeteria. What type of bias is this?',
-        choices: {
-          A: 'Voluntary response bias',
-          B: 'Nonresponse bias',
-          C: 'Convenience sampling bias',
-          D: 'Measurement bias'
-        },
-        answer: 'C',
-        explanation: 'Only surveying students already in the cafeteria is convenient, but not representative.'
-      },
-      {
-        question: 'Which of the following is a random sample?',
-        choices: {
-          A: 'Asking your friends',
-          B: 'Surveying the first 50 people you see',
-          C: 'Selecting names using a random number generator',
-          D: 'Polling social media followers'
-        },
-        answer: 'C',
-        explanation: 'A random number generator gives each person an equal chance of selection.'
-      },
-      {
-        question: 'Why is polling a fitness influencer’s followers about exercise habits biased?',
-        choices: {
-          A: 'Too many participants',
-          B: 'Followers are more likely to exercise already',
-          C: 'Data is numerical',
-          D: 'Results are always accurate'
-        },
-        answer: 'B',
-        explanation: 'The followers already lean toward fitness, so the sample is tilted.'
-      },
-      {
-        question: 'What is nonresponse bias?',
-        choices: {
-          A: 'People lie in surveys',
-          B: 'Certain groups are not included at all',
-          C: 'People who don’t respond differ from those who do',
-          D: 'Data is collected incorrectly'
-        },
-        answer: 'C',
-        explanation: 'Nonresponse bias happens when the people who skip the survey differ from those who answer it.'
-      },
-      {
-        question: 'A poll uses only landline phone numbers. What is the likely issue?',
-        choices: {
-          A: 'Overcoverage bias',
-          B: 'Underrepresentation of younger people',
-          C: 'Too many responses',
-          D: 'Measurement error'
-        },
-        answer: 'B',
-        explanation: 'Younger people are less likely to use landlines, so they get underrepresented.'
-      },
-      {
-        question: 'What is voluntary response bias?',
-        choices: {
-          A: 'Only experts respond',
-          B: 'Participants are forced to respond',
-          C: 'People choose to participate, often with strong opinions',
-          D: 'Data is randomly selected'
-        },
-        answer: 'C',
-        explanation: 'People with strong opinions are more likely to opt in, which can skew the results.'
-      },
-      {
-        question: 'Why doesn’t increasing sample size fix bias?',
-        choices: {
-          A: 'Bias only happens in small samples',
-          B: 'Larger samples increase error',
-          C: 'Bias is built into how the sample is collected',
-          D: 'Sample size doesn’t matter'
-        },
-        answer: 'C',
-        explanation: 'A larger biased sample is still biased if the collection method is flawed.'
-      },
-      {
-        question: 'A teacher surveys only honors students about homework difficulty. What is the problem?',
-        choices: {
-          A: 'Too much data',
-          B: 'Random error',
-          C: 'Sample is not representative',
-          D: 'Measurement error'
-        },
-        answer: 'C',
-        explanation: 'Honors students may not represent the experience of all students.'
-      },
-      {
-        question: 'Which method helps reduce sampling bias?',
-        choices: {
-          A: 'Using volunteers',
-          B: 'Increasing sample size only',
-          C: 'Random sampling',
-          D: 'Surveying one group multiple times'
-        },
-        answer: 'C',
-        explanation: 'Random sampling is one of the best ways to reduce built-in bias.'
-      },
-      {
-        question: 'What is a stratified random sample?',
-        choices: {
-          A: 'Selecting individuals at random from the entire population',
-          B: 'Dividing the population into groups and randomly sampling from each group',
-          C: 'Selecting every nth individual',
-          D: 'Sampling only one group'
-        },
-        answer: 'B',
-        explanation: 'Stratified sampling keeps important subgroups represented.'
-      },
-      {
-        question: 'When is stratified sampling most useful?',
-        choices: {
-          A: 'When the population is completely uniform',
-          B: 'When the population has important subgroups',
-          C: 'When data is too small',
-          D: 'When sampling is not needed'
-        },
-        answer: 'B',
-        explanation: 'It is most useful when you need each subgroup represented fairly.'
-      },
-      {
-        question: 'What is a cluster sample?',
-        choices: {
-          A: 'Randomly selecting individuals from each group',
-          B: 'Dividing the population and selecting entire groups randomly',
-          C: 'Surveying only volunteers',
-          D: 'Choosing the first people available'
-        },
-        answer: 'B',
-        explanation: 'In cluster sampling, you pick whole groups instead of individuals from every group.'
-      },
-      {
-        question: 'Which situation is an example of cluster sampling?',
-        choices: {
-          A: 'Surveying 10 students from each grade level',
-          B: 'Randomly picking 3 classrooms and surveying all students in them',
-          C: 'Asking only athletes',
-          D: 'Polling online users'
-        },
-        answer: 'B',
-        explanation: 'Whole classrooms are being selected and everyone inside them is surveyed.'
-      },
-      {
-        question: 'What is systematic sampling?',
-        choices: {
-          A: 'Choosing individuals based on opinion',
-          B: 'Selecting every nth individual from a list',
-          C: 'Randomly selecting groups',
-          D: 'Dividing into strata'
-        },
-        answer: 'B',
-        explanation: 'Systematic sampling means using a fixed interval like every 10th or 15th name.'
-      },
-      {
-        question: 'A researcher selects every 15th name on a roster. What type of sampling is this?',
-        choices: {
-          A: 'Stratified',
-          B: 'Cluster',
-          C: 'Systematic',
-          D: 'Convenience'
-        },
-        answer: 'C',
-        explanation: 'Selecting every 15th name follows a regular pattern, which is systematic sampling.'
-      },
-      {
-        question: 'Which sampling method can be biased if there is a pattern in the data list?',
-        choices: {
-          A: 'Stratified',
-          B: 'Systematic',
-          C: 'Cluster',
-          D: 'Random'
-        },
-        answer: 'B',
-        explanation: 'Systematic sampling can be biased if the list itself has a repeating pattern.'
-      },
-      {
-        question: 'What is simple random sampling?',
-        choices: {
-          A: 'Selecting the easiest individuals',
-          B: 'Dividing into groups',
-          C: 'Every individual has an equal chance of being chosen',
-          D: 'Selecting entire clusters'
-        },
-        answer: 'C',
-        explanation: 'Simple random sampling is all about equal chance for every person.'
-      },
-      {
-        question: 'What is a key advantage of cluster sampling?',
-        choices: {
-          A: 'More precise than all methods',
-          B: 'Easier and cheaper to collect data',
-          C: 'Eliminates all bias',
-          D: 'Always representative'
-        },
-        answer: 'B',
-        explanation: 'Cluster sampling is often cheaper and easier because you survey entire groups at once.'
-      },
-      {
-        question: 'What is a potential disadvantage of cluster sampling?',
-        choices: {
-          A: 'Too random',
-          B: 'Clusters may not represent the population well',
-          C: 'Requires too much data',
-          D: 'Cannot be used in real studies'
-        },
-        answer: 'B',
-        explanation: 'If the selected clusters are unusual, they may not reflect the full population well.'
-      }
+      { question: 'What is sampling bias?', choices: { A: 'A calculation error', B: 'A sample that does not represent the population', C: 'A very large sample', D: 'Unrelated variables' }, answer: 'B', explanation: 'Bias means the sample does not fairly reflect the population.' },
+      { question: 'Surveying only students already in the cafeteria is what kind of bias?', choices: { A: 'Voluntary response', B: 'Nonresponse', C: 'Convenience sampling', D: 'Measurement bias' }, answer: 'C', explanation: 'It is based on who is easiest to reach.' },
+      { question: 'Which is a random sample?', choices: { A: 'Asking your friends', B: 'First 50 people you see', C: 'Using a random number generator', D: 'Polling followers online' }, answer: 'C', explanation: 'Random selection gives everyone an equal chance.' },
+      { question: 'Why is polling a fitness influencer’s followers biased?', choices: { A: 'Too many people answer', B: 'Followers already lean toward exercise', C: 'The data is numerical', D: 'The results are always accurate' }, answer: 'B', explanation: 'That group already has stronger fitness interest than average.' },
+      { question: 'What is nonresponse bias?', choices: { A: 'People lie', B: 'Certain groups are missing completely', C: 'People who do not answer differ from those who do', D: 'Data is entered incorrectly' }, answer: 'C', explanation: 'People who skip the survey may be different from responders.' },
+      { question: 'A poll uses only landline numbers. What is the issue?', choices: { A: 'Overcoverage', B: 'Younger people may be underrepresented', C: 'Too many responses', D: 'Measurement error' }, answer: 'B', explanation: 'Younger people are less likely to use landlines.' },
+      { question: 'What is voluntary response bias?', choices: { A: 'Only experts respond', B: 'Participants are forced to answer', C: 'People choose to respond, often because of strong opinions', D: 'Everyone is selected randomly' }, answer: 'C', explanation: 'People with strong feelings are more likely to opt in.' },
+      { question: 'Why does a larger sample not fix bias?', choices: { A: 'Bias only happens in small samples', B: 'Larger samples increase error', C: 'Bias comes from the way the sample is collected', D: 'Sample size never matters' }, answer: 'C', explanation: 'If the method is biased, more data just gives more biased data.' },
+      { question: 'Surveying only honors students about homework difficulty has what problem?', choices: { A: 'Too much data', B: 'Random error', C: 'The sample is not representative', D: 'Measurement error' }, answer: 'C', explanation: 'Honors students may not represent all students.' },
+      { question: 'Which method best reduces sampling bias?', choices: { A: 'Using volunteers', B: 'Bigger sample only', C: 'Random sampling', D: 'Surveying one group many times' }, answer: 'C', explanation: 'Random sampling is the best choice here.' },
+      { question: 'What is a stratified random sample?', choices: { A: 'Sample everyone at once', B: 'Split into groups and randomly sample within each group', C: 'Select every nth person', D: 'Sample only one group' }, answer: 'B', explanation: 'Stratified sampling keeps subgroups represented.' },
+      { question: 'When is stratified sampling most useful?', choices: { A: 'When the population is uniform', B: 'When the population has important subgroups', C: 'When data is tiny', D: 'When sampling is unnecessary' }, answer: 'B', explanation: 'It works best when subgroups matter.' },
+      { question: 'What is a cluster sample?', choices: { A: 'Randomly selecting individuals from each group', B: 'Randomly selecting entire groups', C: 'Surveying only volunteers', D: 'Choosing the easiest people' }, answer: 'B', explanation: 'Cluster sampling picks full groups.' },
+      { question: 'Which is an example of cluster sampling?', choices: { A: 'Survey 10 students from each grade', B: 'Randomly pick 3 classrooms and survey all students in them', C: 'Ask only athletes', D: 'Poll online users' }, answer: 'B', explanation: 'Whole classrooms are chosen and everyone in them is surveyed.' },
+      { question: 'What is systematic sampling?', choices: { A: 'Choosing based on opinion', B: 'Selecting every nth person from a list', C: 'Randomly selecting groups', D: 'Dividing into strata' }, answer: 'B', explanation: 'Systematic means using a fixed interval.' },
+      { question: 'Selecting every 15th name on a roster is what kind of sampling?', choices: { A: 'Stratified', B: 'Cluster', C: 'Systematic', D: 'Convenience' }, answer: 'C', explanation: 'Every 15th name follows a system.' },
+      { question: 'Which method can become biased if the list has a pattern?', choices: { A: 'Stratified', B: 'Systematic', C: 'Cluster', D: 'Simple random' }, answer: 'B', explanation: 'Patterns in the list can affect systematic sampling.' },
+      { question: 'What is simple random sampling?', choices: { A: 'Taking the easiest people', B: 'Dividing into groups', C: 'Every individual has an equal chance of selection', D: 'Selecting whole clusters' }, answer: 'C', explanation: 'That is the definition of simple random sampling.' },
+      { question: 'What is one advantage of cluster sampling?', choices: { A: 'It is always most precise', B: 'It is easier and cheaper', C: 'It removes all bias', D: 'It is always representative' }, answer: 'B', explanation: 'Cluster sampling is often cheaper and easier to run.' },
+      { question: 'What is one disadvantage of cluster sampling?', choices: { A: 'It is too random', B: 'Clusters may not represent the population well', C: 'It needs too much data', D: 'It cannot be used in real research' }, answer: 'B', explanation: 'Some clusters may not look like the full population.' }
     ];
 
     const racers = [
-      { id: 'you', name: 'Tennessee', emoji: '🏇', className: 'you', position: 0 },
-      { id: 'georgia', name: 'Georgia', emoji: '🐶', className: '', position: 0 },
-      { id: 'alabama', name: 'Alabama', emoji: '🐘', className: '', position: 0 },
-      { id: 'florida', name: 'Florida', emoji: '🐊', className: '', position: 0 },
-      { id: 'lsu', name: 'LSU', emoji: '🐯', className: '', position: 0 },
-      { id: 'tam', name: 'Texas A&M', emoji: '👍', className: '', position: 0 }
+      { id: 'tennessee', name: 'Tennessee', short: 'TENN', color: '#ff8200', accent: '#ffffff', progress: 0, laneOffset: 0 },
+      { id: 'georgia', name: 'Georgia', short: 'UGA', color: '#ba0c2f', accent: '#000000', progress: 0, laneOffset: 0.025 },
+      { id: 'alabama', name: 'Alabama', short: 'BAMA', color: '#9e1b32', accent: '#ffffff', progress: 0, laneOffset: 0.05 },
+      { id: 'florida', name: 'Florida', short: 'UF', color: '#0021a5', accent: '#fa4616', progress: 0, laneOffset: 0.075 },
+      { id: 'lsu', name: 'LSU', short: 'LSU', color: '#461d7c', accent: '#fdd023', progress: 0, laneOffset: 0.1 },
+      { id: 'texasam', name: 'Texas A&M', short: 'A&M', color: '#500000', accent: '#ffffff', progress: 0, laneOffset: 0.125 }
     ];
 
-    const track = document.getElementById('track');
     const startBtn = document.getElementById('startBtn');
     const restartBtn = document.getElementById('restartBtn');
     const nextBtn = document.getElementById('nextBtn');
     const questionText = document.getElementById('questionText');
     const choicesDiv = document.getElementById('choices');
     const feedback = document.getElementById('feedback');
+    const questionBadge = document.getElementById('questionBadge');
+    const streakBadge = document.getElementById('streakBadge');
     const scoreValue = document.getElementById('scoreValue');
     const highScoreValue = document.getElementById('highScoreValue');
-    const questionValue = document.getElementById('questionValue');
+    const lapValue = document.getElementById('lapValue');
     const accuracyValue = document.getElementById('accuracyValue');
+    const streakValue = document.getElementById('streakValue');
     const winnerBanner = document.getElementById('winnerBanner');
+    const leaderboard = document.getElementById('leaderboard');
+    const ovalTrack = document.getElementById('ovalTrack');
 
-    const TOTAL_DISTANCE = 100;
     let shuffledQuestions = [];
     let currentIndex = 0;
     let score = 0;
+    let streak = 0;
     let correctCount = 0;
     let answered = false;
     let gameStarted = false;
 
+    const TOTAL_PROGRESS = 100;
+
     function getHighScore() {
-      return Number(localStorage.getItem('rockyTopSamplingHighScore') || 0);
+      return Number(localStorage.getItem('rockyTopSpeedwayHighScore') || 0);
     }
 
-    function setHighScore(val) {
-      localStorage.setItem('rockyTopSamplingHighScore', String(val));
+    function setHighScore(value) {
+      localStorage.setItem('rockyTopSpeedwayHighScore', String(value));
     }
 
     function shuffle(array) {
@@ -639,66 +595,89 @@
       return copy;
     }
 
-    function createTrack() {
-      track.innerHTML = '';
-      const finish = document.createElement('div');
-      finish.className = 'finish-line';
-      track.appendChild(finish);
-
-      racers.forEach((racer) => {
-        const lane = document.createElement('div');
-        lane.className = 'lane';
-
-        const horse = document.createElement('div');
-        horse.className = `horse ${racer.className}`.trim();
-        horse.id = `horse-${racer.id}`;
-        horse.style.left = '8px';
-        horse.innerHTML = `
-          <span class="horse-icon">${racer.emoji}</span>
-          <span class="horse-label">${racer.name}</span>
+    function createCars() {
+      ovalTrack.querySelectorAll('.car').forEach(el => el.remove());
+      racers.forEach((racer, index) => {
+        const car = document.createElement('div');
+        car.className = 'car';
+        car.id = `car-${racer.id}`;
+        car.style.background = `linear-gradient(135deg, ${racer.color} 0%, ${racer.color} 72%, ${racer.accent} 72%, ${racer.accent} 100%)`;
+        car.innerHTML = `
+          <div class="wheel left"></div>
+          <div class="wheel right"></div>
+          <div class="tag">${index === 0 ? '🍊 ' : ''}${racer.short}</div>
         `;
-
-        lane.appendChild(horse);
-        track.appendChild(lane);
+        ovalTrack.appendChild(car);
       });
+      updateCarPositions();
     }
 
-    function updateTrackPositions() {
-      const width = track.clientWidth || 900;
-      const usableWidth = Math.max(220, width - 170);
+    function pointOnOval(progress, laneOffset = 0) {
+      const rect = ovalTrack.getBoundingClientRect();
+      const w = rect.width || 800;
+      const h = rect.height || 500;
+      const pad = 40 + laneOffset * 120;
+      const a = (w / 2) - pad;
+      const b = (h / 2) - pad;
+      const cx = w / 2;
+      const cy = h / 2;
+      const theta = (-Math.PI / 2) + (progress / TOTAL_PROGRESS) * (Math.PI * 2);
+      const x = cx + a * Math.cos(theta);
+      const y = cy + b * Math.sin(theta);
+      const rotation = theta + Math.PI / 2;
+      return { x, y, rotation };
+    }
+
+    function updateCarPositions() {
       racers.forEach((racer) => {
-        const el = document.getElementById(`horse-${racer.id}`);
-        if (!el) return;
-        const px = 8 + (racer.position / TOTAL_DISTANCE) * usableWidth;
-        el.style.left = `${px}px`;
+        const car = document.getElementById(`car-${racer.id}`);
+        if (!car) return;
+        const { x, y, rotation } = pointOnOval(racer.progress, racer.laneOffset);
+        car.style.left = `${x}px`;
+        car.style.top = `${y}px`;
+        car.style.transform = `translate(-50%, -50%) rotate(${rotation}rad)`;
       });
+      renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const sorted = [...racers].sort((a, b) => b.progress - a.progress);
+      leaderboard.innerHTML = sorted.slice(0, 3).map((racer, i) => `
+        <div class="leader-card">
+          <strong>${i + 1}. ${racer.name}</strong>
+          ${Math.round(racer.progress)}% around the track
+        </div>
+      `).join('');
     }
 
     function updateStats() {
       scoreValue.textContent = score;
       highScoreValue.textContent = getHighScore();
-      questionValue.textContent = `${Math.min(currentIndex, shuffledQuestions.length)}/${shuffledQuestions.length}`;
-      const accuracy = currentIndex === 0 ? 0 : Math.round((correctCount / currentIndex) * 100);
-      accuracyValue.textContent = `${accuracy}%`;
+      lapValue.textContent = `${Math.min(currentIndex, shuffledQuestions.length)}/${shuffledQuestions.length}`;
+      accuracyValue.textContent = currentIndex === 0 ? '0%' : `${Math.round((correctCount / currentIndex) * 100)}%`;
+      streakValue.textContent = streak;
+      streakBadge.textContent = `Turbo x${streak}`;
     }
 
-    function resetRace() {
-      racers.forEach(r => r.position = 0);
+    function resetGame() {
+      racers.forEach((racer) => racer.progress = 0);
       shuffledQuestions = shuffle(questions);
       currentIndex = 0;
       score = 0;
+      streak = 0;
       correctCount = 0;
       answered = false;
       gameStarted = false;
-      createTrack();
-      updateTrackPositions();
-      questionText.innerHTML = 'Press <strong>Start Race</strong> to begin.';
+      questionBadge.textContent = 'Ready to roll';
+      questionText.textContent = 'Press Start Race to begin.';
       choicesDiv.innerHTML = '';
       feedback.className = 'feedback';
-      feedback.textContent = 'Your feedback, explanation, and race updates will appear here.';
+      feedback.textContent = 'Short feedback and race updates will show here.';
       nextBtn.disabled = true;
       winnerBanner.style.display = 'none';
       winnerBanner.textContent = '';
+      startBtn.disabled = false;
+      createCars();
       updateStats();
     }
 
@@ -710,28 +689,26 @@
     }
 
     function loadQuestion() {
-      answered = false;
-      nextBtn.disabled = true;
-      feedback.className = 'feedback';
-      winnerBanner.style.display = 'none';
-
       if (currentIndex >= shuffledQuestions.length) {
         endGame();
         return;
       }
 
+      answered = false;
+      nextBtn.disabled = true;
+      feedback.className = 'feedback';
       const q = shuffledQuestions[currentIndex];
+      questionBadge.textContent = `Question ${currentIndex + 1}`;
       questionText.textContent = q.question;
       choicesDiv.innerHTML = '';
 
-      Object.entries(q.choices).forEach(([letter, text]) => {
-        const btn = document.createElement('button');
-        btn.className = 'choice';
-        btn.innerHTML = `<strong>${letter}.</strong> ${text}`;
-        btn.addEventListener('click', () => answerQuestion(letter, btn));
-        choicesDiv.appendChild(btn);
+      Object.entries(q.choices).forEach(([key, text]) => {
+        const button = document.createElement('button');
+        button.className = 'choice';
+        button.innerHTML = `<strong>${key}.</strong> ${text}`;
+        button.addEventListener('click', () => answerQuestion(key, button));
+        choicesDiv.appendChild(button);
       });
-
       updateStats();
     }
 
@@ -743,83 +720,70 @@
       const allButtons = [...document.querySelectorAll('.choice')];
       allButtons.forEach(btn => btn.disabled = true);
 
-      const wasCorrect = selected === q.answer;
       currentIndex += 1;
+      const correct = selected === q.answer;
 
-      if (wasCorrect) {
+      if (correct) {
         correctCount += 1;
-        const pointsEarned = 100;
-        score += pointsEarned;
-        racers[0].position = Math.min(TOTAL_DISTANCE, racers[0].position + 7);
+        streak += 1;
+        const turbo = Math.min(4, streak - 1);
+        const points = 100 + turbo * 25;
+        score += points;
+        racers[0].progress = Math.min(TOTAL_PROGRESS, racers[0].progress + 8 + turbo * 1.8);
         racers.slice(1).forEach(bot => {
-          bot.position = Math.min(TOTAL_DISTANCE, bot.position + (2 + Math.random() * 2.5));
+          bot.progress = Math.min(TOTAL_PROGRESS, bot.progress + 2.8 + Math.random() * 1.8);
         });
         buttonEl.classList.add('correct');
         feedback.className = 'feedback good';
-        feedback.innerHTML = `<strong>Correct.</strong> Tennessee bursts ahead for <strong>+${pointsEarned}</strong> points. ${q.explanation}`;
+        feedback.innerHTML = `<strong>Correct.</strong> +${points} points. Tennessee hits the turbo. ${q.explanation}`;
       } else {
+        streak = 0;
+        score = Math.max(0, score - 20);
+        racers[0].progress = Math.min(TOTAL_PROGRESS, racers[0].progress + 3.2);
+        racers.slice(1).forEach(bot => {
+          bot.progress = Math.min(TOTAL_PROGRESS, bot.progress + 4.5 + Math.random() * 2.4);
+        });
         buttonEl.classList.add('incorrect');
         const correctBtn = allButtons.find(btn => btn.textContent.trim().startsWith(q.answer + '.'));
         if (correctBtn) correctBtn.classList.add('correct');
-        score = Math.max(0, score - 15);
-        racers[0].position = Math.min(TOTAL_DISTANCE, racers[0].position + 2.5);
-        racers.slice(1).forEach(bot => {
-          bot.position = Math.min(TOTAL_DISTANCE, bot.position + (4 + Math.random() * 3));
-        });
         feedback.className = 'feedback bad';
-        feedback.innerHTML = `<strong>Not quite.</strong> The correct answer is <strong>${q.answer}</strong>. Tennessee still moves a little, but the SEC bots gain more ground. ${q.explanation}`;
+        feedback.innerHTML = `<strong>Missed it.</strong> Correct answer: ${q.answer}. The bots gain ground. ${q.explanation}`;
       }
 
-      updateTrackPositions();
+      updateCarPositions();
       updateStats();
       nextBtn.disabled = false;
 
-      const earlyWinner = checkForWinner();
-      if (earlyWinner) {
-        endGame(earlyWinner);
-      }
+      const winner = racers.find(racer => racer.progress >= TOTAL_PROGRESS);
+      if (winner) endGame(winner);
     }
 
-    function checkForWinner() {
-      const leader = racers.find(r => r.position >= TOTAL_DISTANCE);
-      return leader || null;
-    }
-
-    function endGame(winnerOverride = null) {
-      const winner = winnerOverride || [...racers].sort((a, b) => b.position - a.position)[0];
-      const youWon = winner.id === 'you';
+    function endGame(winner = null) {
+      const champ = winner || [...racers].sort((a, b) => b.progress - a.progress)[0];
       const accuracy = shuffledQuestions.length ? Math.round((correctCount / shuffledQuestions.length) * 100) : 0;
-
-      if (score > getHighScore()) {
-        setHighScore(score);
-      }
+      if (score > getHighScore()) setHighScore(score);
       updateStats();
-
-      questionText.textContent = 'Race complete.';
+      questionBadge.textContent = 'Race finished';
+      questionText.textContent = 'Hit New Race to run it back.';
       choicesDiv.innerHTML = '';
       nextBtn.disabled = true;
-      startBtn.disabled = false;
       gameStarted = false;
-
+      startBtn.disabled = false;
       winnerBanner.style.display = 'block';
-      winnerBanner.innerHTML = youWon
-        ? `🏁 <strong>Tennessee wins!</strong> Final score: <strong>${score}</strong>. Accuracy: <strong>${accuracy}%</strong>. Rocky Top rules the track.`
-        : `🏁 <strong>${winner.name} wins this one.</strong> Final score: <strong>${score}</strong>. Accuracy: <strong>${accuracy}%</strong>. Hit <strong>New Race</strong> and take the title back for Tennessee.`;
-
+      winnerBanner.innerHTML = champ.id === 'tennessee'
+        ? `🏁 Tennessee wins. Final score: ${score}. Accuracy: ${accuracy}%.`
+        : `🏁 ${champ.name} wins. Final score: ${score}. Accuracy: ${accuracy}%.`;
       feedback.className = 'feedback';
-      feedback.innerHTML = `You answered <strong>${correctCount}</strong> out of <strong>${shuffledQuestions.length}</strong> correctly. Your high score is <strong>${getHighScore()}</strong>.`;
+      feedback.innerHTML = `You got ${correctCount} out of ${shuffledQuestions.length} correct. High score: ${getHighScore()}.`;
     }
 
     startBtn.addEventListener('click', startRace);
-    restartBtn.addEventListener('click', () => {
-      startBtn.disabled = false;
-      resetRace();
-    });
+    restartBtn.addEventListener('click', resetGame);
     nextBtn.addEventListener('click', loadQuestion);
-    window.addEventListener('resize', updateTrackPositions);
+    window.addEventListener('resize', updateCarPositions);
 
     highScoreValue.textContent = getHighScore();
-    resetRace();
+    resetGame();
   </script>
 </body>
 </html>
